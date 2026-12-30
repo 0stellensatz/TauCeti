@@ -111,6 +111,15 @@ private theorem unramifiedInv_eq_layerInv (f : ℕ+) [ValuativeRel (𝓤 f)]
     (algebraicExtensionValuativeRel_eq K _).symm
   rfl
 
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- For intermediate fields `E` and `F` of `Kˢ/K` with an algebra `E → F` that is the inclusion,
+composing with `F ↪ Kˢ` gives `E ↪ Kˢ`. Stated for any `E` and `F`, so that checking it never
+compares two different intermediate fields. -/
+private theorem val_comp_toAlgHom {E F : IntermediateField K (SeparableClosure K)} [Algebra E F]
+    [IsScalarTower K E F] (h : ∀ x : E, (algebraMap E F x : SeparableClosure K) = x) :
+    F.val.comp (IsScalarTower.toAlgHom K E F) = E.val :=
+  AlgHom.ext h
+
 /-- A class inflated from the degree-`f` unramified extension is inflated from the degree-`g`
 one for `f ∣ g`, with the same invariant. -/
 private theorem exists_relBrInfl_eq_layerInv_eq (f g : ℕ+) (hfg : (f : ℕ) ∣ g)
@@ -124,7 +133,8 @@ private theorem exists_relBrInfl_eq_layerInv_eq (f g : ℕ+) (hfg : (f : ℕ) �
   refine ⟨groupCohomology.map (AlgEquiv.restrictNormalHom (𝓤 f))
     (unitsInflationHom K (𝓤 f) (𝓤 g)) 2 y, ?_, ?_⟩
   · have hσ : (𝓤 g).val.comp (IsScalarTower.toAlgHom K (𝓤 f) (𝓤 g)) = (𝓤 f).val :=
-      AlgHom.ext fun _ => rfl
+      val_comp_toAlgHom K fun x =>
+        IntermediateField.coe_inclusion (unramifiedExtension_le_of_dvd g.ne_zero hfg) x
     rw [relBrInfl_map, hσ]
   · let _ := algebraicExtensionValuativeRel K (𝓤 f)
     let _ := algebraicExtensionNormedFieldTopology K (𝓤 f)
